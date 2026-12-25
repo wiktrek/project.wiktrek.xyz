@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { after } from "next/server";
 import { TRPCError } from "@trpc/server";
 import {
   publicProcedure,
@@ -8,13 +7,8 @@ import {
   getRequiredUserEmail,
 } from "../trpc";
 import { shortLink } from "~/server/db/schema";
-import { and, eq, sql } from "drizzle-orm";
-
-const slugSchema = z
-  .string()
-  .min(1)
-  .max(191)
-  .regex(/^[a-zA-Z0-9_-]+$/);
+import { and, eq } from "drizzle-orm";
+import { recordClickAfterResponse, slugSchema } from "~/server/short-link";
 
 const httpUrlSchema = z
   .string()
@@ -50,19 +44,7 @@ export const shortRouter = router({
       const s = await ctx.db.query.shortLink.findFirst({
         where: eq(shortLink.slug, input.slug),
       });
-      if (s) {
-        // Record the click after the response is sent so the redirect
-        // doesn't wait on the write.
-        after(() =>
-          ctx.db
-            .update(shortLink)
-            .set({
-              clickCount: sql`${shortLink.clickCount} + 1`,
-              lastClickedAt: new Date(),
-            })
-            .where(eq(shortLink.id, s.id)),
-        );
-      }
+      if (s) recordClickAfterResponse(ctx.db, s.id);
       return { s };
     }),
   getAllLinks: protectedProcedure.query(async ({ ctx }) => {

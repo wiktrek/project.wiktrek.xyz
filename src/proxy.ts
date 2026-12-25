@@ -8,7 +8,7 @@ export const config = {
   // Add a route here if it starts calling auth().
   matcher: [
     "/(api|trpc)(.*)",
-    "/(poll|url|link|todo|recipe|go|sign-in|sign-up)",
-    "/(poll|url|link|todo|recipe|go|sign-in|sign-up)/(.*)",
+    "/(poll|url|link|todo|recipe|sign-in|sign-up)",
+    "/(poll|url|link|todo|recipe|sign-in|sign-up)/(.*)",
   ],
 };
