@@ -110,7 +110,6 @@ export const shortLink = pgTable(
   },
   (table) => {
     return {
-      slugIdx: index("ShortLink_slug_idx").on(table.slug),
       ownerIdx: index("ShortLink_owner_idx").on(table.owner),
       shortLinkSlugKey: unique("ShortLink_slug_key").on(table.slug),
     };
